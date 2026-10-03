@@ -11,7 +11,7 @@ Every part of the GITC Uplift tab, top to bottom, and what it does.
 
 1. **GITC Uplift**: the tab itself, next to ReShade's own.
 2. **Enable** switches NR on. Switch it off and NR gives its video memory back after a few seconds.
-3. **Hotkey** switches Enable from the game. Click it, then press a key; Esc clears it.
+3. **Hotkey** switches Enable from the game. Click it, then press a key; right-click it to clear it.
 4. **The card** tells you what NR is doing right now. It's green when NR is working; when it isn't, it says why and what to do.
 5. **Setup** chooses where NR runs, which motion vectors it uses and the size it works at.
 6. **Look** tunes the result to taste.
