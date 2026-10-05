@@ -153,7 +153,7 @@ Only change these if you know what you are doing.
 - **"The NR runtime was not found"**: put `nvngx_dlssnr.dll` into the `GITC-Uplift` folder next to the add-ons and restart the game.
 - **"Move nvngx_dlssnr.dll"**: it's next to the game's .exe, where NVIDIA's DLSS loads it first (RTX 50 cards). Move it into the `GITC-Uplift` folder next to the add-ons and restart the game.
 - **"NR failed"**, with an NVIDIA error code: your `nvngx_dlssnr.dll` doesn't work with your card, or your driver is out of date.
-- **"NR needs at least 1280x720"**: raise the game's resolution or window size.
+- **"NR needs at least 640x360"**: raise the game's resolution or window size.
 - **"Another NR tool is running"**: remove the other DLSS5 add-on and restart the game.
 
 More in the README: [If something's wrong](https://github.com/ghostinthecamera/GITC-Uplift#if-somethings-wrong).
