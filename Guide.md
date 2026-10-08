@@ -44,8 +44,10 @@ comes back by itself when it can.
    **Before upscaling** works on the game's render-size image, and the game's DLSS upscales the result. Cheaper, and experimental.
    **After DLSS** works inside the game's frame, before the HUD and frame generation (games with DLSS).
    **Present** works on the finished image, HUD included. It works in every game.
-2. **Motion vectors**: **Off**, **DLSS** (the game's own) or **Launchpad** (iMMERSE Launchpad's, at Present, with `Uplift.fx`'s
-   Uplift technique below Launchpad).
+2. **Motion vectors**: **Auto** picks for you. **DLSS** is the game's own. **Launchpad** is iMMERSE Launchpad's, at Present, with
+   `Uplift.fx`'s Uplift technique below Launchpad. **Lumenite** works the same way: turn on **LUMENITE: Kernel 2.0** and put Uplift
+   below it. It needs the `Uplift.fx` from Uplift 1.2.0 or newer, and doesn't work in DX9 games. With both turned on, Auto uses
+   Launchpad. **None** uses none.
 3. **Resolution**: the size NR works at. **Full** looks best. Quality, Balanced and Performance are faster and use less memory.
    **Match game** follows the game's DLSS render size. **Custom** lets you pick.
 4. **Custom scale (%)**: only with Custom: the size in percent of the image.
@@ -76,6 +78,21 @@ The highlighted option is always the one that runs.
 7. **Skin structure**: structure on skin. Tick **Skin follows Structure** to use Structure's value.
 8. **Pass count**: runs NR again on its own result. Each extra pass costs as much as the first. From 2, each pass gets its own
    **Pass** tree: the same as pass 1, or its own settings.
+
+### Keep faces
+
+**Keep faces** sits just above Pass count. It keeps NR's lighting and shading on characters, but stops NR reshaping their faces.
+
+It costs more: NR runs one more time per frame, whatever the pass count, and it needs more video memory (about 1 GB at 4K).
+
+When you tick it, two more rows appear:
+
+- **Face protection**: how much of NR's fine structure faces still get. 0 leaves faces as the game drew them; 1 lets NR's structure
+  through.
+- **Lighting scale (% of height)**: on characters, NR's change broader than this counts as lighting and is kept. Larger keeps only the
+  broadest lighting; smaller keeps more of NR's change on faces.
+
+Its tuning rows are in **Advanced**: see [Tuning Keep faces](#tuning-keep-faces).
 
 ## Result shaping
 
@@ -138,6 +155,47 @@ Only change these if you know what you are doing.
 10. **Retry automatically after a failure**: retries after 1, 2, 4, 8, 16 and 30 seconds, then waits for you.
 11. **Use Direct3D 9Ex**: Direct3D 9 games only (greyed elsewhere). Much faster; restart the game. If the game then won't start,
     start it again: Uplift turns this off by itself.
+12. **Vulkan NR at Present**: 64-bit Vulkan games only. **Native** runs NR on the game's own Vulkan device; **Direct3D 12** on a private
+    DX12 device; **Helper** in Uplift's helper process. Each falls back to the next by itself, and **Details** says where NR runs and why.
+    Native from the next game start. Only **Native** runs NR inside the game's DLSS: picking Direct3D 12 or Helper moves the NR stage to Present,
+    and After DLSS and Before upscaling are greyed out. If native NR fails only at Present, After DLSS and Before upscaling stay available.
+
+### Tuning Keep faces
+
+These rows are in Advanced. **Show the face mask** is greyed and the others are hidden until you tick **Keep faces** (Look). You don't
+need them most of the time.
+
+Tuning is really simple:
+1) Tick **Show the face mask**. Magenta should cover skin only.
+2) Specks on glints or sparkles: raise **Remove specks**, or raise **Mask threshold**.
+3) Glowing spots on characters: raise **Lighting density**.
+4) Holes in shadowed skin: keep **Fill skin by colour** on, then raise **Colour tolerance** or **Fill radius**.
+5) Clothes or hair turning magenta: lower **Colour tolerance**, or turn **Fill skin by colour** off. If it isn't the fill, raise
+   **Full protection at**.
+6) Untick **Show the face mask** to see the result.
+
+Done!
+
+The rows:
+
+1. **Show the face mask**: tints what Keep faces protects in magenta, so you can see what it finds.
+2. **Mask threshold (% of brightness)**: how small a change still counts as noise. Raise it if the mask speckles the background or
+   bright glints; lower it if faces are only faintly tinted.
+3. **Full protection at (% of brightness)**: from this change on, a pixel counts fully as face. Lower it if faces are tinted only in
+   patches; raise it if hair or clothes are tinted too.
+4. **Mask strength**: raise it if the mask has holes inside faces; lower it if it spreads past them.
+5. **Mask softness (% of height)**: raise it if the mask looks blotchy or flickers; lower it if it spreads past faces.
+6. **Edge falloff (% of height)**: lower it if light glows past a character's outline; raise it if outlines show a dark rim.
+7. **Lighting density**: raise it if glints or bright edges leave glowing spots on characters; lower it if the lighting fades near the
+   edges of faces.
+8. **Fill skin by colour**: grows the mask over nearby skin of the same colour, such as skin in shadow. Turn it off if clothes or hair
+   of a skin-like colour turn magenta.
+9. **Fill radius (% of height)**: how far the fill reaches. Raise it if broad patches of skin are still uncovered; lower it if the fill
+   spreads onto nearby surfaces.
+10. **Colour tolerance**: how close to the skin colour a pixel must be to be filled. Raise it if skin in shadow is still uncovered;
+    lower it if clothes or hair turn magenta.
+11. **Remove specks (px)**: bright specks up to about this size (glints, sparkles) keep NR's normal result. Larger sizes also stop
+    protecting tiny face details, such as a far-away eye. 0 turns it off.
 
 ## Details
 
@@ -155,6 +213,9 @@ Only change these if you know what you are doing.
 - **"NR failed"**, with an NVIDIA error code: your `nvngx_dlssnr.dll` doesn't work with your card, or your driver is out of date.
 - **"NR needs at least 640x360"**: raise the game's resolution or window size.
 - **"Another NR tool is running"**: remove the other DLSS5 add-on and restart the game.
+- **"Keep faces paused"**: not enough video memory for its extra NR run. NR keeps going without it, and Keep faces comes back by itself
+  when there is room. Lower **Resolution** or **Pass count** to make room.
+- **"Keep faces stopped"**: its extra NR run failed, and NR keeps going without it. Untick and tick **Keep faces** to try again.
 
 More in the README: [If something's wrong](https://github.com/ghostinthecamera/GITC-Uplift#if-somethings-wrong).
 
