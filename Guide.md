@@ -76,23 +76,15 @@ The highlighted option is always the one that runs.
 5. **Local tone**: the local contrast NR adds.
 6. **Character mask**: protects characters with NR's own mask.
 7. **Skin structure**: structure on skin. Tick **Skin follows Structure** to use Structure's value.
-8. **Pass count**: runs NR again on its own result. Each extra pass costs as much as the first. From 2, each pass gets its own
-   **Pass** tree: the same as pass 1, or its own settings.
-
-### Keep faces
-
-**Keep faces** sits just above Pass count. It keeps NR's lighting and shading on characters, but stops NR reshaping their faces.
-
-It costs more: NR runs one more time per frame, whatever the pass count, and it needs more video memory (about 1 GB at 4K).
-
-When you tick it, two more rows appear:
-
-- **Face protection**: how much of NR's fine structure faces still get. 0 leaves faces as the game drew them; 1 lets NR's structure
-  through.
-- **Lighting scale (% of height)**: on characters, NR's change broader than this counts as lighting and is kept. Larger keeps only the
-  broadest lighting; smaller keeps more of NR's change on faces.
-
-Its tuning rows are in **Advanced**: see [Tuning Keep faces](#tuning-keep-faces).
+8. **Keep faces**: keeps NR's lighting and shading on characters, but stops NR reshaping their faces. It costs more: NR runs one
+   more time per frame, whatever the pass count, and it needs more video memory (about 1 GB at 4K). The two rows below appear
+   when you tick it. Its tuning rows are in **Advanced**: see [Tuning Keep faces](#tuning-keep-faces).
+9. **Face protection**: how much of NR's fine structure faces still get. 0 leaves faces as the game drew them; 1 lets NR's structure
+   through.
+10. **Lighting scale (% of height)**: on characters, NR's change broader than this counts as lighting and is kept. Larger keeps only
+    the broadest lighting; smaller keeps more of NR's change on faces.
+11. **Pass count**: runs NR again on its own result. Each extra pass costs as much as the first. From 2, each pass gets its own
+    **Pass** tree: the same as pass 1, or its own settings.
 
 ## Result shaping
 
@@ -129,17 +121,18 @@ Only change these if you know what you are doing.
 1. **Encoding**: how the image is encoded. Auto follows the game.
 2. **Diffuse white (nits)**: the brightness NR treats as paper white. Untick **Automatic diffuse white** to set it yourself.
 3. **Transfer strength** and **Colour strength**: how much of NR's brightness and colour change reaches the image.
-4. **Input exposure**: where NR's input brightness comes from in HDR games. With Auto or Metered, three **Adaptation** rows appear.
-   With Auto, **Auto exposure** picks Blend (a mix of the game's exposure and Uplift's meter, set by **Blend**; lower looks more like the
-   game, higher is more even between scenes) or Switch (the game's own). A broken game exposure always falls back to the meter.
-5. **Linear unit (nits)**: the nits of 1.0 in a linear or scRGB image. 0 is automatic.
-6. **Primaries**: the image's colour primaries. Auto suits almost every game.
-7. **Neural transfer**: how NR's change returns to HDR.
-8. **Chroma clamp (stops)**: keeps each colour's change close to the brightness change. 0 is off.
-9. **Near-black colour guard**: stops noise near black from turning into green or grey specks.
-10. **Motion scale X** and **Y**: multiply the motion NR is given. A negative value flips the axis.
-11. **Chained history**: off resets passes 2 and later every frame (for testing).
-12. **Game state after NR**: what Uplift restores after NR runs inside the game's frame. Greyed when NR can't run there.
+4. **Input exposure**: where NR's input brightness comes from in HDR games. A broken game exposure always falls back to the meter.
+5. **Auto exposure** and **Blend (game to meter)**: only with Auto. **Blend** mixes the game's exposure and Uplift's meter (lower looks more like the
+   game, higher is more even between scenes); **Switch** uses the game's own.
+6. **Adaptation** and its two rates: only with Auto or Metered. How fast the meter follows brighter and darker scenes.
+7. **Linear unit (nits)**: the nits of 1.0 in a linear or scRGB image. 0 is automatic.
+8. **Primaries**: the image's colour primaries. Auto suits almost every game.
+9. **Neural transfer**: how NR's change returns to HDR.
+10. **Chroma clamp (stops)**: keeps each colour's change close to the brightness change. 0 is off.
+11. **Near-black colour guard**: stops noise near black from turning into green or grey specks.
+12. **Motion scale X** and **Y**: multiply the motion NR is given. A negative value flips the axis.
+13. **Chained history**: off resets passes 2 and later every frame (for testing).
+14. **Game state after NR**: what Uplift restores after NR runs inside the game's frame. Greyed when NR can't run there.
 
 ## Advanced
 
@@ -153,17 +146,19 @@ Only change these if you know what you are doing.
    their video memory.
 5. **Resume when VRAM frees up**: after NR paused because the game needed video memory.
 6. **Show the NVIDIA indicator**: NVIDIA's on-screen NR indicator, from the next load.
-7. **Log level**: how much Uplift writes to `ReShade.log`.
-8. **Runtime path**: where `nvngx_dlssnr.dll` is. Empty looks in the `GITC-Uplift` folder next to the add-on, then next to the add-on, then next to the game. From the next game start.
-9. **NGX hooks**: **Off** is safe mode: nothing is hooked, and NR runs at Present only. From the next game start.
-10. **When another NR producer runs**: **Yield** stands down while another NR tool runs in the game; **Observe** keeps going.
-11. **Retry automatically after a failure**: retries after 1, 2, 4, 8, 16 and 30 seconds, then waits for you.
-12. **Use Direct3D 9Ex**: Direct3D 9 games only (greyed elsewhere). Much faster; restart the game. If the game then won't start,
-    start it again: Uplift turns this off by itself.
-13. **Vulkan NR at Present**: 64-bit Vulkan games only. **Native** runs NR on the game's own Vulkan device; **Direct3D 12** on a private
+7. **Show the face mask**: greyed until you tick **Keep faces** (Look); then the Keep faces tuning rows appear below it. See
+   [Tuning Keep faces](#tuning-keep-faces).
+8. **Log level**: how much Uplift writes to `ReShade.log`.
+9. **Runtime path**: where `nvngx_dlssnr.dll` is. Empty looks in the `GITC-Uplift` folder next to the add-on, then next to the add-on, then next to the game. From the next game start.
+10. **NGX hooks**: **Off** is safe mode: nothing is hooked, and NR runs at Present only. From the next game start.
+11. **When another NR producer runs**: **Yield** stands down while another NR tool runs in the game; **Observe** keeps going.
+12. **Vulkan NR at Present**: 64-bit Vulkan games only. **Native** runs NR on the game's own Vulkan device; **Direct3D 12** on a private
     DX12 device; **Helper** in Uplift's helper process. Each falls back to the next by itself, and **Details** says where NR runs and why.
     Native from the next game start. Only **Native** runs NR inside the game's DLSS: picking Direct3D 12 or Helper moves the NR stage to Present,
     and After DLSS and Before upscaling are greyed out. If native NR fails only at Present, After DLSS and Before upscaling stay available.
+13. **Retry automatically after a failure**: retries after 1, 2, 4, 8, 16 and 30 seconds, then waits for you.
+14. **Use Direct3D 9Ex**: Direct3D 9 games only (greyed elsewhere). Much faster; restart the game. If the game then won't start,
+    start it again: Uplift turns this off by itself.
 
 ### Tuning Keep faces
 
@@ -180,6 +175,8 @@ Tuning is really simple:
 6) Untick **Show the face mask** to see the result.
 
 Done!
+
+![Tuning Keep faces](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/keep-faces-tuning.png)
 
 The rows:
 
