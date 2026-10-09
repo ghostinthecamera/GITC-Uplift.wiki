@@ -130,6 +130,8 @@ Only change these if you know what you are doing.
 2. **Diffuse white (nits)**: the brightness NR treats as paper white. Untick **Automatic diffuse white** to set it yourself.
 3. **Transfer strength** and **Colour strength**: how much of NR's brightness and colour change reaches the image.
 4. **Input exposure**: where NR's input brightness comes from in HDR games. With Auto or Metered, three **Adaptation** rows appear.
+   With Auto, **Auto exposure** picks Blend (a mix of the game's exposure and Uplift's meter, set by **Blend**; lower looks more like the
+   game, higher is more even between scenes) or Switch (the game's own). A broken game exposure always falls back to the meter.
 5. **Linear unit (nits)**: the nits of 1.0 in a linear or scRGB image. 0 is automatic.
 6. **Primaries**: the image's colour primaries. Auto suits almost every game.
 7. **Neural transfer**: how NR's change returns to HDR.
