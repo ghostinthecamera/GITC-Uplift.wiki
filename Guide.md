@@ -147,17 +147,20 @@ Only change these if you know what you are doing.
 
 1. **Present with frame generation**: lets NR at Present run while frame generation is on: on every frame, at twice the cost or more.
 2. **Grace (seconds)**: how long NR keeps its memory after you switch it off, so a quick toggle doesn't reload it.
-3. **VRAM margin**: video memory NR always leaves free for the game. 0 is automatic.
-4. **Resume when VRAM frees up**: after NR paused because the game needed video memory.
-5. **Show the NVIDIA indicator**: NVIDIA's on-screen NR indicator, from the next load.
-6. **Log level**: how much Uplift writes to `ReShade.log`.
-7. **Runtime path**: where `nvngx_dlssnr.dll` is. Empty looks in the `GITC-Uplift` folder next to the add-on, then next to the add-on, then next to the game. From the next game start.
-8. **NGX hooks**: **Off** is safe mode: nothing is hooked, and NR runs at Present only. From the next game start.
-9. **When another NR producer runs**: **Yield** stands down while another NR tool runs in the game; **Observe** keeps going.
-10. **Retry automatically after a failure**: retries after 1, 2, 4, 8, 16 and 30 seconds, then waits for you.
-11. **Use Direct3D 9Ex**: Direct3D 9 games only (greyed elsewhere). Much faster; restart the game. If the game then won't start,
+3. **VRAM margin**: video memory NR always leaves free for the game. 0 is automatic (512 MiB).
+4. **Video memory check**: **Careful** leaves the game its budget and pauses NR when the game needs the memory back. **Relaxed** lets NR
+   go about 1 GB past the game's budget; **Off** never checks, like other DLSS-NR add-ons. Both can stutter in games that really use all
+   their video memory.
+5. **Resume when VRAM frees up**: after NR paused because the game needed video memory.
+6. **Show the NVIDIA indicator**: NVIDIA's on-screen NR indicator, from the next load.
+7. **Log level**: how much Uplift writes to `ReShade.log`.
+8. **Runtime path**: where `nvngx_dlssnr.dll` is. Empty looks in the `GITC-Uplift` folder next to the add-on, then next to the add-on, then next to the game. From the next game start.
+9. **NGX hooks**: **Off** is safe mode: nothing is hooked, and NR runs at Present only. From the next game start.
+10. **When another NR producer runs**: **Yield** stands down while another NR tool runs in the game; **Observe** keeps going.
+11. **Retry automatically after a failure**: retries after 1, 2, 4, 8, 16 and 30 seconds, then waits for you.
+12. **Use Direct3D 9Ex**: Direct3D 9 games only (greyed elsewhere). Much faster; restart the game. If the game then won't start,
     start it again: Uplift turns this off by itself.
-12. **Vulkan NR at Present**: 64-bit Vulkan games only. **Native** runs NR on the game's own Vulkan device; **Direct3D 12** on a private
+13. **Vulkan NR at Present**: 64-bit Vulkan games only. **Native** runs NR on the game's own Vulkan device; **Direct3D 12** on a private
     DX12 device; **Helper** in Uplift's helper process. Each falls back to the next by itself, and **Details** says where NR runs and why.
     Native from the next game start. Only **Native** runs NR inside the game's DLSS: picking Direct3D 12 or Helper moves the NR stage to Present,
     and After DLSS and Before upscaling are greyed out. If native NR fails only at Present, After DLSS and Before upscaling stay available.
