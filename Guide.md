@@ -84,7 +84,29 @@ The highlighted option is always the one that runs.
 10. **Lighting scale (% of height)**: on characters, NR's change broader than this counts as lighting and is kept. Larger keeps only
     the broadest lighting; smaller keeps more of NR's change on faces.
 11. **Pass count**: runs NR again on its own result. Each extra pass costs as much as the first. From 2, each pass gets its own
-    **Pass** tree: the same as pass 1, or its own settings.
+    **Pass** tree: the same as pass 1, or its own settings, and where it runs (see below).
+
+### Passes at different stages
+
+From **Pass count** 2, each **Pass** tree starts with **Runs at**: where in the game's frame that pass runs.
+
+- **Same as pass 1** (on pass 3, Same as pass 2, and so on) runs it with the pass before. That's the default.
+- **Before upscaling**, **After DLSS** and **Present** are the same stages as Setup's **NR stage**.
+
+Why split: passes before upscaling run at the game's render resolution, so they cost less. In DLSS Performance mode they see a
+quarter of the pixels. For example: pass 1 **Before upscaling**, pass 2 at **Present**.
+
+- A pass never runs before the pass before it: those choices are greyed.
+- A stage that can't run right now is greyed too (hover to see why). A pass saved there runs at the nearest stage that can, and the
+  card says so in one line. It goes back by itself.
+- The first pass at a later stage also has **Resolution at After DLSS** (or **at Present**): that stage's own size. With **Keep
+  faces** on, it has **Keep faces here** too, which protects faces at that stage as well. It costs one more NR run per frame.
+- **Result shaping** shapes only what the last stage changes. Earlier stages' changes pass through as they are.
+- Each Pass tree's title says where it runs, and **Details** lists the whole chain.
+- With frame generation on, a pass set to **Present** may run **After DLSS** instead (the card says why). After DLSS is the cheaper
+  place then anyway: it runs once per real frame.
+- For now this works in native DX12 and DX11 DLSS games, and in Vulkan games with **Vulkan NR at Present** on **Native**. Elsewhere
+  every pass runs at one stage, and **Runs at** is greyed.
 
 ## Result shaping
 
