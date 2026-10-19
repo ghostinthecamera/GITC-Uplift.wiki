@@ -14,4 +14,6 @@
 - [Details](Guide#details)
 - [The card's messages](Guide#the-cards-messages)
 
+**[Contributing translations](Contributing-translations)**
+
 [Download](https://github.com/ghostinthecamera/GITC-Uplift/releases) · [README](https://github.com/ghostinthecamera/GITC-Uplift#readme) · [Issues](https://github.com/ghostinthecamera/GITC-Uplift/issues)
