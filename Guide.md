@@ -72,7 +72,19 @@ Choose where neural rendering (NR) runs, how many passes to use and the image si
 
 Click a rounded stage button to choose the preference for pass 1. The diagram’s game, reconstruction, upscaling, post-processing, frame-generation and display nodes give you context. The **P1**, **P2** or **P1–2** badges and their counts show the recorded groups. If a label is present in the diagram but has no recorded pass, check **Running at** and **Details**.
 
-**Before Framegen** and **On Present** are two placements for the same Present group. All passes assigned to that group use the same placement. With FG off, that group uses ordinary Present. With FG on, Before Framegen requires a verified Streamline handoff on a supported 64-bit DX12 or Vulkan route. DLSS upscaling is optional for this placement. If Uplift reports **Before FG unavailable**, read the stated reason. An explicit Before Framegen selection does not silently run those passes at After DLSS or On Present.
+**Before Framegen** and **On Present** are two placements for the same Present group. All passes assigned to that group use the same placement. With FG on, Before Framegen requires a verified Streamline handoff on a supported 64-bit DX12 or Vulkan route. DLSS upscaling is optional for this placement. If Uplift reports **Before FG unavailable**, read the stated reason. An explicit Before Framegen selection does not silently run those passes at After DLSS or On Present.
+
+### Turning frame generation on after selecting On Present
+
+With FG off, clicking **On Present** in the stage picker selects ordinary Present immediately. Your choice under **Advanced → Routing → Present with frame generation** stays saved. When you turn FG on, Uplift applies that saved mode without a prompt.
+
+- **Off** keeps NR at Present disabled while FG is active.
+- **Before Framegen** runs the Present passes on the finished real frame before Streamline generates frames, on a supported route.
+- **On Present** runs the passes at ReShade Present, including generated frames if ReShade receives them.
+
+For example, if you saved **Before Framegen**, you can select **On Present** while FG is off and turn FG back on. The passes return to **Before Framegen** automatically. The stage picker shows the performance warning only if you then click **On Present** while FG is active and that mode is not already saved.
+
+This stage-picker behaviour applies from build `1.7.0+4e86747`.
 
 ### Working resolution
 
@@ -206,7 +218,7 @@ If the image drifts in the wrong direction, check the selected motion source and
 
 With FG active, a single **On Present** pass can run up to four times per real-frame interval at 4× if ReShade receives all four displayed frames. More passes multiply that work. For a once-per-real-frame comparison after the game’s post-processing, use **Before Framegen** and verify the recorded stage. An **After DLSS** pass also runs on a real frame, earlier in the pipeline.
 
-Fresh 64-bit settings select **Before Framegen** for the shared Present route. Existing Off and On Present choices are retained. When Uplift has observed the required handoff, the placement can be switched during the session. If startup-only device features were unavailable, select the appropriate backend and restart the game before testing again.
+Fresh 64-bit settings select **Before Framegen** for the shared Present route. Existing Off and On Present choices are retained. When Uplift has observed the required handoff, the placement can be switched during the session. If startup-only device features were unavailable, select the appropriate backend and restart the game before testing again. [Turning frame generation on after selecting On Present](#turning-frame-generation-on-after-selecting-on-present)
 
 The Vulkan selector sets a starting backend. Native can fall back to the private Direct3D 12 path, then to the helper if needed. Selecting Helper starts there. Native Vulkan DLSS-stage placements require native support at device creation. A failure confined to native Present can leave the DLSS stages available. On 64-bit DXVK, Before Framegen still requires a verified Vulkan/Streamline presentation route.
 
