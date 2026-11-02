@@ -1,112 +1,138 @@
-Every part of the GITC Uplift tab, top to bottom, and what it does.
+This guide follows the compact **GITC Uplift** tab, introduced after the v1.7.0 release. The screenshots show the layout in build `1.7.0+86c4117`. If your Setup section has a stage dropdown instead of the diagram below, you have an earlier layout.
 
 ## Opening the tab
 
-1) Start the game and press **Home** to open ReShade.
-2) Click the **GITC Uplift** tab.
+Press **Home** in the game to open ReShade, or use the overlay key you configured. Select **GITC Uplift** and tick **Enable**. Check the status card before adjusting the look.
 
 ## The whole tab
 
-![The GITC Uplift tab](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/overview.png)
+The tab follows the order in which you set up a shot. Check the status card, choose a stage in **Setup**, then adjust **Look**. On a narrow overlay the paired panels stack vertically. The same controls remain available.
 
-1. **GITC Uplift**: the tab itself, next to ReShade's own.
-2. **Enable** switches NR on. Switch it off and NR gives its video memory back after a few seconds.
-3. **Hotkey** switches Enable from the game. Click it, then press a key; right-click it to clear it.
-4. **The card** tells you what NR is doing right now. It's green when NR is working; when it isn't, it says why and what to do.
-5. **Setup** chooses where NR runs, which motion vectors it uses and the size it works at.
-6. **Look** tunes the result to taste.
-7. **More sections**, closed until you click them: Result shaping, Mask and HUD, Fixes, Advanced and Details.
-8. **Restore all defaults** puts every setting back (the hotkey too; Enable stays as it is). It asks once first.
+<details>
+<summary>Show the numbered map of the whole tab</summary>
+
+![Map of the GITC Uplift tab from Enable to Restore all defaults](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/overview.png)
+
+1. **GITC Uplift.** Open ReShade with **Home** (or your configured overlay key), then select this tab.
+2. **Enable, Hotkey and Language.** Tick **Enable** to run NR. Click the hotkey button and press a key to bind it. Right-click to clear it. The language menu is on the right.
+3. **Status card.** Check whether NR is working, where it ran and which inputs it received.
+4. **Setup.** Choose the stage, motion vectors, pass count, network and working resolution.
+5. **Look and Passes.** Adjust the image and character controls. When the count is two or more, expand a later pass beneath Look to edit it.
+6. **More sections.** Expand Result shaping, Mask and HUD, Fixes, Advanced or Details. **Restore all defaults** at the foot of the tab asks for confirmation and preserves the Enable switch.
+
+</details>
 
 ## The card
 
-![The status card while NR works](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/card.png)
+Use the card to confirm what actually ran. A selected stage or network in Setup is a preference. The card and the recorded-pass table in Details describe the last work Uplift observed.
 
-1. **NR is working**: the green title.
-2. **Running at**: where NR runs now: Before upscaling, After DLSS or Present.
-3. **Motion vectors**: the motion vectors NR gets now.
-4. **Resolution**: the size NR works at now.
-5. **The footer**: the game's graphics API, the passes NR ran, and the video memory NR uses.
+![Working status card with recorded placement, motion, resolution and an explanation](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/card.png)
 
-When what runs is not what you chose (for example, After DLSS before the game has started DLSS), a **Why** line says why. Your choice
-comes back by itself when it can.
+1. **NR is working.** Uplift has recorded NR work. Read the title and values even if your ReShade theme uses different colours.
+2. **Running at and Motion vectors.** This session actually ran **On Present**, with motion shown as **none**. A split chain can list more than one stage.
+3. **Backend and Resolution.** This Direct3D 11 game uses a Direct3D 12 bridge. NR worked at the full 2180 × 1400 in this capture.
+4. **Why and the footer.** Here the game has yet to supply DLSS vectors. The footer shows that both requested passes ran and gives the reported VRAM use.
 
-![The status card while NR is off](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/card-off.png)
+![Status card with NR switched off and the Turn on button](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/card-off.png)
 
-1. When NR isn't working, the title turns amber and says what's wrong, then what to do.
-2. When one button can fix it, the card has it: here **Turn on**; elsewhere **Retry now** or **Clear latch**.
+1. **NR is off.** The reason appears under the title. In this case, neural rendering is switched off.
+2. **Turn on.** Click the button, tick **Enable**, or press your bound hotkey to start NR.
+
+### Safety latches
+
+A failed graphics operation can leave a saved safety lock. If an option you previously used is unavailable, check the red banner before changing your preset.
+
+![Red safety latch identifying blocked DLSS stages and the next-launch recovery action](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/safety-latch.png)
+
+1. **SAFETY LATCH ACTIVE.** A safety lock is blocking a feature. The banner stays above the status card while the lock applies.
+2. **Affected feature and reason.** This example names **Pre-DLSS and After DLSS** and reports a previous device removal. A native Vulkan lock names the affected Vulkan feature instead.
+3. **Clear latch for next launch.** Use this action to clear the saved lock, then restart the game to retry the feature. If the banner offers **Retry now**, that particular retry is available in the current session.
 
 ## Setup
 
-![Setup](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/setup.png)
+Choose where neural rendering (NR) runs, how many passes to use and the image size each stage processes.
 
-1. **NR stage**: where NR runs.
-   **Before upscaling** works on the game's render-size image, and the game's DLSS upscales the result. Cheaper, and experimental.
-   **After DLSS** works inside the game's frame, before the HUD and frame generation (games with DLSS).
-   **Present** works on the finished image, HUD included. It works in every game.
-2. **Motion vectors**: **Auto** picks for you. **DLSS** is the game's own. **Launchpad** is iMMERSE Launchpad's, at Present, with
-   `Uplift.fx`'s Uplift technique below Launchpad. **Lumenite** works the same way: turn on **LUMENITE: Kernel 2.0** and put Uplift
-   below it. It needs the `Uplift.fx` from Uplift 1.2.0 or newer, and doesn't work in DX9 games. With both turned on, Auto uses
-   Launchpad. **None** uses none.
-3. **Resolution**: the size NR works at. **Full** looks best. Quality, Balanced and Performance are faster and use less memory.
-   **Match game** follows the game's DLSS render size. **Custom** lets you pick.
-4. **Custom scale (%)**: only with Custom: the size in percent of the image.
-5. **Upsampling**: only below Full: how NR's change is scaled back up. **Edge-aware** keeps it on the right side of edges;
-   **Classic** is slightly cheaper.
-6. **(changed)**: you changed something in this section. **Reset** puts Setup back.
-7. **<** resets just this row. Every row you changed has one.
+![Stage picker and Setup controls for a two-pass chain from Pre-DLSS to Before Framegen](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/setup.png)
 
-The highlighted option is always the one that runs.
+1. **NR stage.** Click a stage to place pass 1. The badges show where passes ran. Here **P1** ran at **Pre-DLSS** and **P2** ran at **Before Framegen**, after game post-processing and the HUD.
+2. **Motion vectors.** Select **DLSS** to use motion vectors supplied by the game. Select **Off** to run NR without motion vectors.
+3. **Native mask blend mode.** Choose how the NR runtime blends its native mask. NR 310.8 greys out this control. The separate ReShade mask has its own setting under **Mask and HUD**.
+4. **Pass count.** Set the count to **2** and release the slider. Open **Pass 2** below Look to choose its stage, network and look.
+5. **Network preset.** Choose the network for pass 1. This example uses **B: Small FP8**. Later passes can select their own network.
+6. **Working resolution.** **Full** uses the image size at the selected stage. Here Pre-DLSS works at **1280 × 720** while the display is **1920 × 1080**. Choose **Custom** to set a percentage.
+
+### Choosing an NR stage
+
+| Stage | Image the pass receives |
+|---|---|
+| **Pre-DLSS** | The render-resolution input to the eligible DLSS upscaling or Ray Reconstruction operation. The game still has to upscale or reconstruct this frame. |
+| **After DLSS** | The upscaled DLSS output, before the game finishes its remaining post-processing and HUD. |
+| **Before Framegen** | The finished real frame at a verified game-facing Streamline Present, after game post-processing and before frame generation. |
+| **On Present** | The frame at ReShade’s Present placement. When ReShade is downstream of FG, this can include every generated frame. |
+
+Click a rounded stage button to choose the preference for pass 1. The diagram’s game, reconstruction, upscaling, post-processing, frame-generation and display nodes give you context. The **P1**, **P2** or **P1–2** badges and their counts show the recorded groups. If a label is present in the diagram but has no recorded pass, check **Running at** and **Details**.
+
+**Before Framegen** and **On Present** are two placements for the same Present group. All passes assigned to that group use the same placement. With FG off, that group uses ordinary Present. With FG on, Before Framegen requires a verified Streamline handoff on a supported 64-bit DX12 or Vulkan route. DLSS upscaling is optional for this placement. If Uplift reports **Before FG unavailable**, read the stated reason. An explicit Before Framegen selection does not silently run those passes at After DLSS or On Present.
+
+### Working resolution
+
+![Custom NR working resolution at 50 percent with measured pixel dimensions and upsampling options](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/custom-resolution.png)
+
+1. **Working resolution.** Choose **Custom** to reveal the percentage slider. **Quality**, **Balanced** and **Performance** are fixed scales. **Match game** follows the game’s DLSS render size when available.
+2. **Custom scale.** Drag to preview the target, then release to apply it. Ctrl-click to type an exact percentage between 25 and 100.
+3. **NR working size.** At **50%**, this 2180 × 1400 image is processed at **1090 × 700**. Compare the working size with **Output** when checking cost or softness.
+4. **Upsampling.** Choose how the NR change returns to the full-size image. **Edge-aware** respects edges. **Classic** uses bilinear upsampling and is slightly cheaper. This row appears when a pass group needs upsampling.
+
+The model has a minimum working canvas with a 640 px long side and a 360 px short side. The actual NR dimensions can therefore differ from a simple percentage calculation. Use the pixel readout when comparing resolutions. **Reset** beside a changed section title restores that section. The small **‹** beside a changed setting restores just that row.
+
+### Motion sources and effect order
+
+- **DLSS** uses the vectors supplied to the game’s DLSS operation. At a Present stage, Uplift uses an eligible copy when it has one. Check the card or **Motion used** in Details to see what the pass received.
+- **Launchpad** and **Lumenite** use ReShade effects. Enable the provider’s technique on ReShade’s Home tab, enable **Uplift (DLSS-NR position)** from `Uplift.fx`, and put it **below** the provider. In the shader settings, leave **Allow Launchpad motion** or **Allow Lumenite motion** ticked for the source you want. Both permissions default on where supported. Lumenite requires Direct3D 10 or newer on the Direct3D path.
+- **Off** runs NR without vectors. It also works in games without a DLSS upscaler.
+
+If ReShade runs downstream of FG, its optical-flow effects may be too late for **Before Framegen**. Open **Advanced → Routing → Motion when ReShade runs after FG** and explicitly choose **DLSS** when vectors are available, or **Off**. Your ordinary Present motion choice is retained.
 
 ### Greyed options
 
-![A greyed option and its tooltip](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/greyed-option.png)
+![Disabled Direct3D 9Ex option in a Direct3D 11 session, with the reason below it](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/greyed-option.png)
 
-1. An option that can't work in your game right now is greyed out.
-2. Hover over it to see why. Your choice is remembered and comes back by itself when it can.
+1. **Unavailable option.** This Direct3D 11 session greys out **Use Direct3D 9Ex**.
+2. **Reason.** The line underneath explains that the option is only for Direct3D 9 games. Hover over a greyed option elsewhere in the tab to see its reason.
 
 ## Look
 
-![Look](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/look.png)
+Start with **Mine**. Adjust style, strength and detail in **Image**, then use **Characters** to control how skin and faces respond.
 
-1. **Compare**: **Built-in** shows the default look so you can compare; your own settings are kept. **Mine** goes back to them.
-2. **Intensity**: how strongly NR changes the image. Ctrl+click to type a value above 1.
-3. **Model**: the NR model, A, B or C.
-4. **Structure**: the fine structure NR adds.
-5. **Local tone**: the local contrast NR adds.
-6. **Character mask**: protects characters with NR's own mask.
-7. **Skin structure**: structure on skin. Tick **Skin follows Structure** to use Structure's value.
-8. **Keep faces**: keeps NR's lighting and shading on characters, but stops NR reshaping their faces. It costs more: NR runs one
-   more time per frame, whatever the pass count, and it needs more video memory (about 1 GB at 4K). The two rows below appear
-   when you tick it. Its tuning rows are in **Advanced**: see [Tuning Keep faces](#tuning-keep-faces).
-9. **Face protection**: how much of NR's fine structure faces still get. 0 leaves faces as the game drew them; 1 lets NR's structure
-   through.
-10. **Lighting scale (% of height)**: on characters, NR's change broader than this counts as lighting and is kept. Larger keeps only
-    the broadest lighting; smaller keeps more of NR's change on faces.
-11. **Pass count**: runs NR again on its own result. Each extra pass costs as much as the first. From 2, each pass gets its own
-    **Pass** tree: the same as pass 1, or its own settings, and where it runs (see below).
+![Look with Mine selected, Style B, inherited skin structure and Keep faces enabled](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/look.png)
+
+1. **Compare.** Select **Built-in** to preview the default look read-only. Select **Mine** to return to your settings.
+2. **Style and Intensity.** **Style A**, **B** and **C** choose the processing style. **Intensity** controls how much NR changes the image. Its regular slider runs from 0 to 1. **Network preset** is a separate choice in Setup.
+3. **Structure and Local tone.** Structure controls the fine detail NR adds. Local tone controls its local contrast.
+4. **Character mask.** Enable NR’s own character mask to protect characters.
+5. **Skin follows Structure.** When ticked, **Skin structure** follows the Structure slider. Untick it to set a separate value for skin.
+6. **Keep faces.** Keep NR lighting and shading while protecting facial detail. **Face protection** at 0 preserves the game’s fine facial structure. At 1, NR’s fine structure passes through. A higher **Lighting scale (% of height)** keeps only broader changes as lighting.
+
+### Keep faces
+
+**Keep faces** costs an extra NR evaluation per protected stage and needs additional video memory. It first protects the stage used by pass 1. When a later group also needs protection, enable **Keep faces here** in that group’s first pass. For specks, holes or glowing outlines, use the face-mask preview in Advanced. [Tuning Keep faces](#tuning-keep-faces)
 
 ### Passes at different stages
 
-From **Pass count** 2, each **Pass** tree starts with **Runs at**: where in the game's frame that pass runs.
+Choose the pass count under **Setup → Frame inputs → Passes**. The additional pass editors open **under Look**. Each extra pass processes the result of the preceding pass and adds another NR evaluation at its working size.
 
-- **Same as pass 1** (on pass 3, Same as pass 2, and so on) runs it with the pass before. That's the default.
-- **Before upscaling**, **After DLSS** and **Present** are the same stages as Setup's **NR stage**.
+![Pass 2 editor with Before Framegen placement, its own stage resolution and independent look](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/split-stage-pass.png)
 
-Why split: passes before upscaling run at the game's render resolution, so they cost less. In DLSS Performance mode they see a
-quarter of the pixels. For example: pass 1 **Before upscaling**, pass 2 at **Present**.
+1. **Pass header.** Expand **Pass 2**. Its header shows the stage and whether it has its own look.
+2. **Runs at.** **Same as pass 1** keeps pass 2 with pass 1. Here **Before Framegen** runs it later, on the finished real frame. A pass can use the same stage as the preceding pass or a later one.
+3. **Network preset.** Inherit pass 1’s network or choose a network for this pass. This works independently of the look checkbox.
+4. **Stage settings.** The first pass of a later stage group can set that group’s resolution. With **Keep faces** enabled, **Keep faces here** adds face protection at this stage for an extra NR evaluation.
+5. **Same look as pass 1.** Tick to inherit pass 1’s look. Untick to reveal this pass’s controls.
+6. **Pass look.** Here pass 2 uses **Style A** while pass 1 uses **Style B**. This editor also has its own intensity, tone, structure, skin, character mask, transfer strength and colour strength.
 
-- A pass never runs before the pass before it: those choices are greyed.
-- A stage that can't run right now is greyed too (hover to see why). A pass saved there runs at the nearest stage that can, and the
-  card says so in one line. It goes back by itself.
-- The first pass at a later stage also has **Resolution at After DLSS** (or **at Present**): that stage's own size. With **Keep
-  faces** on, it has **Keep faces here** too, which protects faces at that stage as well. It costs one more NR run per frame.
-- **Result shaping** shapes only what the last stage changes. Earlier stages' changes pass through as they are.
-- Each Pass tree's title says where it runs, and **Details** lists the whole chain.
-- With frame generation on, a pass set to **Present** may run **After DLSS** instead (the card says why). After DLSS is the cheaper
-  place then anyway: it runs once per real frame.
-- For now this works in native DX12 and DX11 DLSS games, and in Vulkan games with **Vulkan NR at Present** on **Native**. Elsewhere
-  every pass runs at one stage, and **Runs at** is greyed.
+For example, choose **After DLSS** for pass 1, set **Pass count** to 2, then select **Before Framegen** under **Pass 2 → Runs at**. On a supported route with FG active, the first pass processes the DLSS output and the second processes the finished real frame before interpolation. Confirm both rows in **Details**.
+
+The available choices depend on the API, backend, DLSS inputs and presentation order. Split-stage processing is available on eligible DX12 and DX11 DLSS routes and on supported native Vulkan DLSS routes. A fixed one-stage route greys out **Runs at**. When Uplift reports a temporary stage or motion change, the card explains why.
 
 ## Result shaping
 
