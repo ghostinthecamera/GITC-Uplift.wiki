@@ -88,7 +88,7 @@ The model has a minimum working canvas with a 640 px long side and a 360 px shor
 ### Motion sources and effect order
 
 - **DLSS** uses the vectors supplied to the game’s DLSS operation. At a Present stage, Uplift uses an eligible copy when it has one. Check the card or **Motion used** in Details to see what the pass received.
-- **Launchpad** and **Lumenite** use ReShade effects. Enable the provider’s technique on ReShade’s Home tab, enable **Uplift (DLSS-NR position)** from `Uplift.fx`, and put it **below** the provider. In the shader settings, leave **Allow Launchpad motion** or **Allow Lumenite motion** ticked for the source you want. Both permissions default on where supported. Lumenite requires Direct3D 10 or newer on the Direct3D path.
+- **Launchpad** and **Lumenite** use ReShade effects. Enable **iMMERSE Launchpad** or **Lumenite Kernel** on ReShade’s Home tab, enable **Uplift (DLSS-NR position)** from `Uplift.fx`, and put it **below** the provider. In the shader settings, leave **Allow Launchpad motion** or **Allow Lumenite motion** ticked for the source you want. Both permissions default on where supported. If an older preset explicitly set `UPLIFT_USE_LAUNCHPAD` or `UPLIFT_USE_LUMENITE` to 0, remove that override or set it to 1 and reload the effects. Lumenite requires Direct3D 10 or newer on the Direct3D path.
 - **Off** runs NR without vectors. It also works in games without a DLSS upscaler.
 
 If ReShade runs downstream of FG, its optical-flow effects may be too late for **Before Framegen**. Open **Advanced → Routing → Motion when ReShade runs after FG** and explicitly choose **DLSS** when vectors are available, or **Off**. Your ordinary Present motion choice is retained.
@@ -107,7 +107,7 @@ Start with **Mine**. Adjust style, strength and detail in **Image**, then use **
 ![Look with Mine selected, Style B, inherited skin structure and Keep faces enabled](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/look.png)
 
 1. **Compare.** Select **Built-in** to preview the default look read-only. Select **Mine** to return to your settings.
-2. **Style and Intensity.** **Style A**, **B** and **C** choose the processing style. **Intensity** controls how much NR changes the image. Its regular slider runs from 0 to 1. **Network preset** is a separate choice in Setup.
+2. **Style and Intensity.** **Style A**, **B** and **C** choose the processing style. **Intensity** controls how much NR changes the image. Its regular slider runs from 0 to 1. Ctrl-click to enter a value. For a stronger image change beyond full NR, raise **Edit strength** under Result shaping. **Network preset** is a separate choice in Setup.
 3. **Structure and Local tone.** Structure controls the fine detail NR adds. Local tone controls its local contrast.
 4. **Character mask.** Enable NR’s own character mask to protect characters.
 5. **Skin follows Structure.** When ticked, **Skin structure** follows the Structure slider. Untick it to set a separate value for skin.
@@ -136,137 +136,136 @@ The available choices depend on the API, backend, DLSS inputs and presentation o
 
 ## Result shaping
 
-![Result shaping](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/result-shaping.png)
+Use **Look** to choose the NR result you like first. Open **Result shaping** to change how strongly its edits appear in the final image.
 
-1. **Shape result**: reshapes NR's result live. Off leaves NR's output exactly as it is. The rows below appear when it's on.
-2. **Edit strength**: 0 removes NR's change, 1 keeps it, 2 doubles it.
-3. **Brightening** and **Darkening**: how much of NR's brightening and darkening is kept.
-4. **Colour** and **Hue shift**: how far NR changes saturation and hues. 0 keeps the game's.
-5. **Shadows**, **Midtones** and **Highlights**: scale NR's change in the dark, middle and bright parts of the image.
-6. **Max brightening**, **Max darkening** and **Max colour change**: soft caps on how far a pixel can change. 0 is no cap.
-7. **Large-scale tone** and **Fine detail**: scale NR's broad lighting change and its small-scale change.
-8. **Detail radius**: where broad change ends and fine detail begins.
-9. **Halo suppression**: reduces the dark rings NR leaves next to bright objects.
-10. **Stabilise**: smooths NR's broad change over time. **Static** suits still views, **Motion** moving ones.
-11. **Stabilise time** and **Stabilise detail**: longer is steadier but slower to follow lighting; detail smooths the small-scale
-    change too. They appear when Stabilise isn't Off.
+![Result shaping with Shape result enabled and separate strength, colour and tonal-range groups](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/result-shaping.png)
+
+1. **Shape result.** Tick to adjust the final NR change live. In a split chain, shaping applies to the change from the last stage.
+2. **Edit strength.** 0 removes that change, 1 keeps it and 2 doubles it. Use this for a stronger result once NR intensity is at 1.
+3. **Brightening and Darkening.** Adjust the lightening and darkening parts of the change independently.
+4. **Colour and Hue shift.** Adjust changes to saturation and hue. At 0, the corresponding component retains the game’s colour.
+5. **Tonal range.** Use **Shadows**, **Midtones** and **Highlights** to weight changes by brightness.
+
+### Limits and stability
+
+![Limits and detail controls with Stabilise set to Off](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/limits-and-stability.png)
+
+1. **Limits.** Cap brightening and darkening in stops, or cap the colour change. A cap of 0 leaves that change unlimited.
+2. **Large-scale tone and Fine detail.** Control broad lighting changes separately from small-scale detail. **Detail radius** sets where the two are separated.
+3. **Halo suppression.** Increase it to reduce dark rings that NR introduces along bright edges.
+4. **Stabilise.** **Static** suits still views and **Motion** suits moving ones. Enabling either reveals the time and detail controls. A longer time smooths fluctuations but reacts more slowly to lighting changes.
 
 ## Mask and HUD
 
-![Mask and HUD](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/mask-and-hud.png)
+Use these controls when an overlay, HUD element or region of the frame should keep the game’s original pixels.
 
-1. **NR mask**: with **Auto**, an effect can limit where NR works. `UpliftMask.fx` is an example. **Off** ignores it. The grey line
-   below says what the mask is doing now.
-2. **UI correction**: NR's own HUD protection. After DLSS it isn't needed (the HUD is drawn after NR); at Present, use the NR mask
-   instead. The grey line below says whether it's needed here.
+![Mask and HUD controls with the actual mask and UI-correction availability messages](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/mask-and-hud.png)
+
+1. **NR mask.** With **Auto (UPLIFT_MASK)**, an effect can limit NR through the texture’s red channel. 0 keeps the original image, 1 applies the full change, and 0.5 applies half. **Off** ignores this texture. Here no effect writes it.
+2. **UI correction.** The runtime’s HUD correction needs a HUD-free image. The message here explains that the HUD is already in this frame. Use the NR mask to protect it. Forcing **On** only forwards the runtime switch.
+
+To try the supplied example, enable `UpliftMask.fx` in ReShade and leave **NR mask** on **Auto (UPLIFT_MASK)**. Move **Split** to compare the original image on the left with NR on the right. **Feather** softens the transition. Uplift reads the previous eligible mask copy. On a Before Framegen route, an active mask that cannot be associated with a real frame can make that placement unavailable. Check the status message before judging the result.
 
 ## Fixes
 
-Only change these if you know what you are doing.
+Use **Fixes** when there is a specific colour, exposure or motion problem. Start with the input encoding and exposure source before tuning individual strengths.
 
-![Fixes](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/fixes.png)
+![Colour fixes and the Auto exposure controls with Smooth adaptation selected](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/fixes.png)
 
-1. **Encoding**: how the image is encoded. Auto follows the game.
-2. **Diffuse white (nits)**: the brightness NR treats as paper white. Untick **Automatic diffuse white** to set it yourself.
-3. **Transfer strength** and **Colour strength**: how much of NR's brightness and colour change reaches the image.
-4. **Input exposure**: where NR's input brightness comes from in HDR games. A broken game exposure always falls back to the meter.
-5. **Auto exposure** and **Blend (game to meter)**: only with Auto. **Blend** mixes the game's exposure and Uplift's meter (lower looks more like the
-   game, higher is more even between scenes); **Switch** uses the game's own.
-6. **Adaptation** and its two rates: only with Auto or Metered. How fast the meter follows brighter and darker scenes.
-7. **Linear unit (nits)**: the nits of 1.0 in a linear or scRGB image. 0 is automatic.
-8. **Primaries**: the image's colour primaries. Auto suits almost every game.
-9. **Neural transfer**: how NR's change returns to HDR.
-10. **Chroma clamp (stops)**: keeps each colour's change close to the brightness change. 0 is off.
-11. **Near-black colour guard**: stops noise near black from turning into green or grey specks.
-12. **Motion scale X** and **Y**: multiply the motion NR is given. A negative value flips the axis.
-13. **Chained history**: off resets passes 2 and later every frame (for testing).
-14. **Game state after NR**: what Uplift restores after NR runs inside the game's frame. Greyed when NR can't run there.
+1. **Encoding and Diffuse white.** Leave **Encoding** on Auto to follow the game. Untick **Automatic diffuse white** to enter a paper-white brightness in nits.
+2. **Transfer strength and Colour strength.** Set how much of NR’s brightness change and colour change reach the image.
+3. **Input exposure.** On scene-linear input, choose **Auto**, **Game**, **Metered** or **Manual**. Game exposure comes from DLSS. Manual uses diffuse white. Uplift does not meter sRGB, scRGB or HDR10 input.
+4. **Auto exposure.** Under **Auto**, **Blend** mixes game exposure and Uplift’s meter. Raise **Blend (game to meter)** for a more even response across scenes. **Switch** uses the game’s exposure while it is usable.
+5. **Adaptation.** With Auto or Metered, choose **Smooth** to adjust how quickly the meter follows brighter and darker scenes.
+
+### Colour conversion and motion
+
+![Colour conversion, motion scaling, chained history and game-state restoration](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/fixes-conversion-motion.png)
+
+1. **Linear unit and Primaries.** Linear unit sets the nits represented by 1.0 in a linear or scRGB image. Zero selects automatic. **Primaries** specifies the source gamut, normally **Auto**.
+2. **Neural transfer.** Choose how the NR change is transferred back to HDR.
+3. **Chroma clamp and Near-black colour guard.** Chroma clamp limits individual colour-channel changes relative to the brightness change. Zero disables the clamp. The near-black guard suppresses coloured specks in deep shadows.
+4. **Motion scale X and Y.** Multiply the horizontal or vertical motion supplied to NR. A negative value flips that axis.
+5. **Chained history.** Leave this enabled for normal use. Disabling it resets the history of passes 2 and later each frame for testing.
+6. **Game state after NR.** Choose how much graphics state Uplift restores after running inside the game’s frame. The control is greyed out when these placements are unavailable.
+
+If the image drifts in the wrong direction, check the selected motion source and **Motion used** in Details before changing either motion scale. If HDR brightness is unexpectedly flat or unstable, check the game’s encoding, diffuse white and input exposure first. Uplift falls back to its meter when the supplied game exposure is unusable.
 
 ## Advanced
 
-![Advanced](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/advanced.png)
+### Routing, memory and recovery
 
-1. **Present with frame generation**: lets NR at Present run while frame generation is on: on every frame, at twice the cost or more.
-2. **Grace (seconds)**: how long NR keeps its memory after you switch it off, so a quick toggle doesn't reload it.
-3. **VRAM margin**: video memory NR always leaves free for the game. 0 is automatic (512 MiB).
-4. **Video memory check**: **Careful** leaves the game its budget and pauses NR when the game needs the memory back. **Relaxed** lets NR
-   go about 1 GB past the game's budget; **Off** never checks, like other DLSS-NR add-ons. Both can stutter in games that really use all
-   their video memory.
-5. **Resume when VRAM frees up**: after NR paused because the game needed video memory.
-6. **Show the NVIDIA indicator**: NVIDIA's on-screen NR indicator, from the next load.
-7. **Show the face mask**: greyed until you tick **Keep faces** (Look); then the Keep faces tuning rows appear below it. See
-   [Tuning Keep faces](#tuning-keep-faces).
-8. **Log level**: how much Uplift writes to `ReShade.log`.
-9. **Runtime path**: where `nvngx_dlssnr.dll` is. Empty looks in the `GITC-Uplift` folder next to the add-on, then next to the add-on, then next to the game. From the next game start.
-10. **NGX hooks**: **Off** is safe mode: nothing is hooked, and NR runs at Present only. From the next game start.
-11. **When another NR producer runs**: **Yield** stands down while another NR tool runs in the game; **Observe** keeps going.
-12. **Vulkan NR at Present**: 64-bit Vulkan games only. **Native** runs NR on the game's own Vulkan device; **Direct3D 12** on a private
-    DX12 device; **Helper** in Uplift's helper process. Each falls back to the next by itself, and **Details** says where NR runs and why.
-    Native from the next game start. Only **Native** runs NR inside the game's DLSS: picking Direct3D 12 or Helper moves the NR stage to Present,
-    and After DLSS and Before upscaling are greyed out. If native NR fails only at Present, After DLSS and Before upscaling stay available.
-13. **Retry automatically after a failure**: retries after 1, 2, 4, 8, 16 and 30 seconds, then waits for you.
-14. **Use Direct3D 9Ex**: Direct3D 9 games only (greyed elsewhere). Much faster; restart the game. If the game then won't start,
-    start it again: Uplift turns this off by itself.
+![Advanced routing, frame generation, Vulkan backends, memory budget and recovery controls](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/advanced.png)
+
+1. **Present with frame generation.** Choose how passes assigned to the shared Present route run when FG is active. **Before Framegen** works on the finished real frame at a verified Streamline handoff. **On Present** works at ReShade Present and can include generated frames. Choose **Off** to prevent NR from processing ReShade Presents while FG is active.
+2. **Vulkan NR at Present.** In 64-bit Vulkan games, **Native** uses the game’s Vulkan device. **Direct3D 12** uses a private D3D12 device. **Helper** runs NR in a separate process. **Details** reports the backend in use.
+3. **API-specific options.** **Allow cross-queue passes** permits an experimental split across eligible DX12 queues. **Use Direct3D 9Ex** requests the faster 9Ex route in DX9 games and takes effect after a restart.
+4. **Video memory check and VRAM margin.** **Careful** respects the game’s memory budget. **Relaxed** allows about 1 GiB beyond budget. **Off** skips the check. **VRAM margin** reserves headroom for the game. Zero selects the automatic 512 MiB margin.
+5. **Grace (seconds).** How long Uplift keeps NR resources after you disable it. A quick toggle within this interval can reuse them.
+6. **Resume and retry.** **Resume when VRAM frees up** resumes a memory pause. **Retry automatically after a failure** retries after 1, 2, 4, 8, 16 and 30 seconds, then waits for a setting change or **Retry now**.
+
+With FG active, a single **On Present** pass can run up to four times per real-frame interval at 4× if ReShade receives all four displayed frames. More passes multiply that work. For a once-per-real-frame comparison after the game’s post-processing, use **Before Framegen** and verify the recorded stage. An **After DLSS** pass also runs on a real frame, earlier in the pipeline.
+
+Fresh 64-bit settings select **Before Framegen** for the shared Present route. Existing Off and On Present choices are retained. When Uplift has observed the required handoff, the placement can be switched during the session. If startup-only device features were unavailable, select the appropriate backend and restart the game before testing again.
+
+The Vulkan selector sets a starting backend. Native can fall back to the private Direct3D 12 path, then to the helper if needed. Selecting Helper starts there. Native Vulkan DLSS-stage placements require native support at device creation. A failure confined to native Present can leave the DLSS stages available. On 64-bit DXVK, Before Framegen still requires a verified Vulkan/Streamline presentation route.
+
+### Runtime and logging
+
+![Runtime and logging controls with the default search path and Info logging](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/runtime-and-logging.png)
+
+1. **Runtime path.** An empty field searches for `nvngx_dlssnr.dll` in `GITC-Uplift` next to the add-on, then beside the add-on, then beside the game executable. A path change takes effect on the next game start.
+2. **NGX hooks.** **Off (safe mode)** disables NGX hooks on the next start. NR then uses Present placement.
+3. **When another NR producer runs.** **Yield** stands down while another NR tool is active. **Observe** keeps Uplift running.
+4. **Log level and NVIDIA indicator.** Log level controls the detail written to `ReShade.log`. The optional NVIDIA indicator is shown from the next NR load.
 
 ### Tuning Keep faces
 
-These rows are in Advanced. **Show the face mask** is greyed and the others are hidden until you tick **Keep faces** (Look). You don't
-need them most of the time.
+Enable **Look → Characters → Keep faces** and open **Advanced → Face mask tuning**. Use a frame with a face, hair and at least one bright edge. Turn on the mask preview so you can see which pixels a change affects.
 
-Tuning is really simple:
-1) Tick **Show the face mask**. Magenta should cover skin only.
-2) Specks on glints or sparkles: raise **Remove specks**, or raise **Mask threshold**.
-3) Glowing spots on characters: raise **Lighting density**.
-4) Holes in shadowed skin: keep **Fill skin by colour** on, then raise **Colour tolerance** or **Fill radius**.
-5) Clothes or hair turning magenta: lower **Colour tolerance**, or turn **Fill skin by colour** off. If it isn't the fill, raise
-   **Full protection at**.
-6) Untick **Show the face mask** to see the result.
+![Face mask tuning for previewing skin coverage and adjusting its threshold, strength and edges](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/keep-faces-tuning.png)
 
-Done!
+1. **Show the face mask.** Tick to preview protected skin in magenta. Untick to judge the final image.
+2. **Mask threshold.** Raise it to remove faint speckles around bright glints. Lower it if the mask barely detects faces.
+3. **Full protection at.** Lower it if the mask only covers patches of a face. Raise it if clothes or hair also receive protection.
+4. **Mask strength and Mask softness.** Strength changes the amount of protection. Softness smooths blotchy or flickering edges. Reduce either if protection spills onto nearby surfaces.
+5. **Edge falloff.** Reduce it if light glows outside a character. Increase it if an outline shows a dark rim.
 
-![Tuning Keep faces](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/keep-faces-tuning.png)
+![Lighting density, speck removal and colour-based filling of the face mask](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/keep-faces-fill.png)
 
-The rows:
+1. **Lighting density.** Raise it when bright edges on a character leave glowing spots. Lower it if lighting fades near the edges of a face.
+2. **Remove specks.** Small bright specks up to this size keep the ordinary NR result. Higher values also affect tiny facial details. Zero disables speck removal.
+3. **Fill skin by colour.** Enable to extend protection into nearby skin of a similar colour, including shadowed skin.
+4. **Fill radius and Colour tolerance.** Increase the radius to reach larger gaps. Increase tolerance to include a wider range of skin colours. Lower tolerance or disable the fill if hair or clothing turns magenta.
 
-1. **Show the face mask**: tints what Keep faces protects in magenta, so you can see what it finds.
-2. **Mask threshold (% of brightness)**: how small a change still counts as noise. Raise it if the mask speckles the background or
-   bright glints; lower it if faces are only faintly tinted.
-3. **Full protection at (% of brightness)**: from this change on, a pixel counts fully as face. Lower it if faces are tinted only in
-   patches; raise it if hair or clothes are tinted too.
-4. **Mask strength**: raise it if the mask has holes inside faces; lower it if it spreads past them.
-5. **Mask softness (% of height)**: raise it if the mask looks blotchy or flickers; lower it if it spreads past faces.
-6. **Edge falloff (% of height)**: lower it if light glows past a character's outline; raise it if outlines show a dark rim.
-7. **Lighting density**: raise it if glints or bright edges leave glowing spots on characters; lower it if the lighting fades near the
-   edges of faces.
-8. **Fill skin by colour**: grows the mask over nearby skin of the same colour, such as skin in shadow. Turn it off if clothes or hair
-   of a skin-like colour turn magenta.
-9. **Fill radius (% of height)**: how far the fill reaches. Raise it if broad patches of skin are still uncovered; lower it if the fill
-   spreads onto nearby surfaces.
-10. **Colour tolerance**: how close to the skin colour a pixel must be to be filled. Raise it if skin in shadow is still uncovered;
-    lower it if clothes or hair turn magenta.
-11. **Remove specks (px)**: bright specks up to about this size (glints, sparkles) keep NR's normal result. Larger sizes also stop
-    protecting tiny face details, such as a far-away eye. 0 turns it off.
+For **specks on glints**, start with Remove specks or Mask threshold. For **glowing spots**, try Lighting density. For **holes in shadowed skin**, increase the fill radius or colour tolerance while watching nearby hair and clothes. Turn off **Show the face mask** for the final check.
 
 ## Details
 
-![Details](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/details.png)
+Use Details when the image or performance differs from what you expected. Its table reports the passes that actually ran. In a narrow overlay, each pass’s fields are stacked together so their values remain readable.
 
-1. **Details**: everything Uplift knows right now, one line each: its state, where NR runs, the motion vectors, the size it works
-   at, frame generation and video memory. Include these lines when you report a problem.
-2. **Restore all defaults**: every setting back to its default. It asks once first.
+![Details table with two recorded passes at On Present, their networks and styles, dimensions, motion and memory use](https://raw.githubusercontent.com/wiki/ghostinthecamera/GITC-Uplift/images/details.png)
+
+1. **Runtime facts.** Read the backend, display dimensions and colour space, and FG state. This recording used a Direct3D 11 game with the D3D12 bridge and FG off.
+2. **Recorded passes.** Read across each row for the stage, runtime-confirmed network and style, NR size, and motion actually used. Here P1 and P2 both ran **On Present**, with **Legacy / B** and **Legacy / A** respectively.
+3. **VRAM and diagnostics.** The memory line separates runtime use from Uplift intermediates when both are available. Supported FG routes also show observed real frames, ReShade Presents and Present-pass runs over a measured interval.
+4. **Restore all defaults.** Click and confirm to reset the settings and hotkey. The Enable switch keeps its current state.
+
+When reporting a problem, include the status card, any red safety banner, the recorded pass rows and the relevant portion of `ReShade.log`. For an FG issue, include the game’s FG multiplier, the **Present with frame generation** choice and the FG activity readout when it appears.
 
 ## The card's messages
 
-- **"NR is off"**: tick **Enable**, or press **Turn on**.
-- **"The NR runtime was not found"**: put `nvngx_dlssnr.dll` into the `GITC-Uplift` folder next to the add-ons and restart the game.
-- **"Move nvngx_dlssnr.dll"**: it's next to the game's .exe, where NVIDIA's DLSS loads it first (RTX 50 cards). Move it into the `GITC-Uplift` folder next to the add-ons and restart the game.
-- **"NR failed"**, with an NVIDIA error code: your `nvngx_dlssnr.dll` doesn't work with your card, or your driver is out of date.
-- **"NR needs at least 640x360"**: raise the game's resolution or window size.
-- **"Another NR tool is running"**: remove the other DLSS5 add-on and restart the game.
-- **"Keep faces paused"**: not enough video memory for its extra NR run. NR keeps going without it, and Keep faces comes back by itself
-  when there is room. Lower **Resolution** or **Pass count** to make room.
-- **"Keep faces stopped"**: its extra NR run failed, and NR keeps going without it. Untick and tick **Keep faces** to try again.
+| Message | What to do |
+|---|---|
+| **NR is off** | Tick **Enable**, press your bound hotkey, or choose **Turn on**. |
+| **The NR runtime was not found** | Put `nvngx_dlssnr.dll` in the `GITC-Uplift` folder beside the add-on, or set **Advanced → Runtime and logging → Runtime path**. Restart after changing the path. |
+| **Move nvngx_dlssnr.dll** | Move the NR DLL from beside the game executable to the add-on’s `GITC-Uplift` folder as directed by the card. |
+| **NR failed** or **NR’s evaluate failed** | Read the NVIDIA error in `ReShade.log`, check that the NR runtime matches the GPU, and use **Retry now** when offered. |
+| **Waiting for a usable frame** | Let resizing finish. If the reason is frame size, raise the game or window resolution to the minimum shown. |
+| **Another NR tool is running** | Remove the competing NR add-on or use **When another NR producer runs** to explicitly choose the desired behaviour. |
+| **Not enough video memory for NR** | Lower working resolution or pass count, or free GPU memory. Check **Video memory check** and **VRAM margin** under Advanced. |
+| **Keep faces paused** or **Keep faces stopped** | The base passes can continue. For a pause, free memory or lower working resolution. For a stopped face pass, toggle **Keep faces** off and on to retry. |
+| **Before FG unavailable** | Read the reported handoff, motion or mask reason. Check whether a pass actually ran in **Details**. |
+| **SAFETY LATCH ACTIVE** | Read the feature and reason in the red banner. Use its specific next-launch or retry action. |
 
-More in the README: [If something's wrong](https://github.com/ghostinthecamera/GITC-Uplift#if-somethings-wrong).
-
-[Back to the README](https://github.com/ghostinthecamera/GITC-Uplift#readme)
+[Installation and troubleshooting](https://github.com/ghostinthecamera/GITC-Uplift#if-somethings-wrong) · [Back to the README](https://github.com/ghostinthecamera/GITC-Uplift#readme)
