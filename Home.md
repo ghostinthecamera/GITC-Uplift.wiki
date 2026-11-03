@@ -7,6 +7,6 @@ GITC Uplift runs NVIDIA’s neural rendering (NR) through ReShade. Use it to cha
 - **Tune the image or add a pass.** Compare looks, protect characters or split a chain between stages. [Look](Guide#look) · [Passes at different stages](Guide#passes-at-different-stages)
 - **Check what ran.** Read the backend, per-pass table and any blocked-feature message. [Details](Guide#details) · [Safety latches](Guide#safety-latches)
 
-The illustrated guide shows the compact interface introduced after v1.7.0. [Full guide](Guide)
+The illustrated guide covers the compact interface in **v1.8.0**. [Full guide](Guide)
 
 [Downloads](https://github.com/ghostinthecamera/GITC-Uplift/releases) · [Report a problem](https://github.com/ghostinthecamera/GITC-Uplift/issues) · [Contributing translations](Contributing-translations)

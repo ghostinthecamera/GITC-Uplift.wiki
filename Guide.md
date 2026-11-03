@@ -1,4 +1,4 @@
-This guide follows the compact **GITC Uplift** tab, introduced after the v1.7.0 release. The screenshots show the layout in build `1.7.0+86c4117`. If your Setup section has a stage dropdown instead of the diagram below, you have an earlier layout.
+This guide covers **GITC Uplift v1.8.0** and its compact tab. The screenshots were captured from preview build `1.7.0+86c4117`, which introduced this layout. If your Setup section has a stage dropdown instead of the diagram below, you have an earlier layout.
 
 ## Opening the tab
 
